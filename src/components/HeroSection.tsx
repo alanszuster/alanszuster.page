@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import { FaDownload } from "react-icons/fa";
 import styles from "../styles/components/HeroSection.module.css";
+import Typewriter from "./Typewriter";
 import type { Dictionary } from "../i18n";
 
 export default function HeroSection({ dict }: { dict: Dictionary["hero"] }) {
@@ -13,6 +14,12 @@ export default function HeroSection({ dict }: { dict: Dictionary["hero"] }) {
             <p className={styles.eyebrow}>{dict.eyebrow}</p>
             <h1 className={styles.heroTitle}>Alan Szuster</h1>
             <p className={styles.heroSubtitle}>{dict.subtitle}</p>
+            <div className={styles.terminal}>
+              <span className={styles.prompt} aria-hidden="true">
+                ~$
+              </span>
+              <Typewriter phrases={dict.typed} className={styles.typed} />
+            </div>
             <p className={styles.heroDescription}>{dict.intro}</p>
             <p className={styles.heroDescription}>{dict.detail}</p>
             <div className={styles.heroActions}>
