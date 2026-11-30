@@ -44,10 +44,15 @@ export default function ScrollEffects() {
           const id = entry.target.getAttribute("id");
           if (!id) return;
 
-          navLinks.forEach((link) => link.classList.remove("active"));
-          document
-            .querySelector(`nav .links a[href="#${id}"]`)
-            ?.classList.add("active");
+          navLinks.forEach((link) => {
+            link.classList.remove("active");
+            link.removeAttribute("aria-current");
+          });
+          const current = document.querySelector(
+            `nav .links a[href="#${id}"]`
+          );
+          current?.classList.add("active");
+          current?.setAttribute("aria-current", "location");
           history.replaceState(null, "", `#${id}`);
         });
       },

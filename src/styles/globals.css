@@ -117,29 +117,73 @@ nav .brand img {
   border-radius: 12px;
 }
 
+/* The menu is a Python list: ["home", "about", ...]. Brackets, quotes and
+   commas are drawn by CSS with empty alt text, so screen readers and the
+   accessible names get only the plain link text. */
 nav .links {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px;
+  gap: 2px;
+  padding: 5px 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(21, 33, 49, 0.58);
+  border-radius: var(--radius-md);
+  background: rgba(10, 15, 22, 0.7);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    monospace;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+nav .links::before,
+nav .links::after {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+nav .links::before {
+  content: "[" / "";
+  margin-right: 6px;
+}
+
+nav .links::after {
+  content: "]" / "";
+  margin-left: 6px;
 }
 
 nav .links a {
-  color: var(--text-muted);
-  padding: 8px 14px;
-  border-radius: 999px;
+  color: var(--accent-3);
+  padding: 8px 4px;
+  border-radius: 6px;
   text-decoration: none;
-  font-size: 0.95rem;
-  transition: color 0.2s ease, background 0.2s ease;
+  text-transform: lowercase;
+  transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
-nav .links a:hover,
-nav .links a.active {
+nav .links a::before {
+  content: '"' / "";
+  color: rgba(138, 231, 195, 0.62);
+}
+
+nav .links a::after {
+  content: '",' / "";
+  color: rgba(138, 231, 195, 0.62);
+}
+
+nav .links a:last-child::after {
+  content: '"' / "";
+}
+
+nav .links a:hover {
   color: var(--text);
-  background: linear-gradient(120deg, rgba(95, 200, 255, 0.24), rgba(138, 231, 195, 0.2));
+  background: rgba(138, 231, 195, 0.1);
+}
+
+/* The section being read: lit up and underlined */
+nav .links a.active,
+nav .links a[aria-current] {
+  color: var(--text);
+  background: rgba(138, 231, 195, 0.16);
+  box-shadow: inset 0 -2px 0 var(--accent-3);
 }
 
 nav .social-icons {
@@ -204,7 +248,7 @@ nav .hamburger.active span:nth-child(3) {
 
 /* The menu collapses early enough that six links (the Polish ones are
    longer) never crowd the logo and the icons. */
-@media (max-width: 1200px) {
+@media (max-width: 1280px) {
   nav {
     height: auto;
     min-height: 72px;
@@ -228,17 +272,29 @@ nav .hamburger.active span:nth-child(3) {
     width: 100%;
   }
 
+  /* Opened, the list is written out over several lines, like a Python list:
+     [
+         "home",
+         "about",
+     ] */
   nav .links.active {
     display: flex;
-    border-radius: 18px;
-    padding: 10px;
     flex-direction: column;
     align-items: stretch;
+    gap: 2px;
+    padding: 12px 10px;
+    font-size: 0.95rem;
+  }
+
+  nav .links.active::before,
+  nav .links.active::after {
+    margin: 0 0 0 4px;
   }
 
   nav .links.active a {
-    text-align: center;
     width: 100%;
+    padding: 13px 12px 13px 28px;
+    text-align: left;
   }
 
   nav .social-icons.active {
@@ -304,7 +360,7 @@ nav .hamburger.active span:nth-child(3) {
   }
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1280px) {
   nav {
     background: rgba(15, 20, 27, 0.97);
   }
