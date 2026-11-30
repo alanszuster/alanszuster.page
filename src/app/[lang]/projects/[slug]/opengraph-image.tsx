@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getProject, projects } from "../../../content/projects";
+import { getLocalizedProject, projects } from "../../../../content/projects";
 
 export const alt = "Project by Alan Szuster";
 export const size = { width: 1200, height: 630 };
@@ -9,13 +9,16 @@ export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
+// The image text is always English: it is branding, and it avoids relying on
+// the default font having every Polish letter.
+
 export default async function OpenGraphImage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = getProject(slug);
+  const project = getLocalizedProject("en", slug);
   const title = project?.title ?? "Project";
   const stack = (project?.stack ?? []).slice(0, 5).join(" · ");
 
