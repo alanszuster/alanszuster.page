@@ -43,6 +43,11 @@ const nextConfig: NextConfig = {
   trailingSlash: false,
   poweredByHeader: false,
   reactStrictMode: true,
+  experimental: {
+    // The whole stylesheet is under 10 KB. Inlining it removes the two
+    // render-blocking CSS requests, so the first paint no longer waits for them.
+    inlineCss: true,
+  },
   images: {
     domains: [],
     formats: ["image/webp", "image/avif"],

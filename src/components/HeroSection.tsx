@@ -21,7 +21,6 @@ export default function HeroSection({ dict }: { dict: Dictionary["hero"] }) {
               <Typewriter phrases={dict.typed} className={styles.typed} />
             </div>
             <p className={styles.heroDescription}>{dict.intro}</p>
-            <p className={styles.heroDescription}>{dict.detail}</p>
             <div className={styles.heroActions}>
               <a
                 href="/Alan-Szuster-CV.pdf"

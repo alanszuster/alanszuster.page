@@ -60,9 +60,7 @@ export const en = {
       "Platform engineering",
     ],
     intro:
-      "Working on cloud infrastructure and platform engineering across GCP and Azure, focusing on Kubernetes, container orchestration, Infrastructure as Code, CI/CD automation, and cloud-native environments.",
-    detail:
-      "Designing, maintaining, and improving infrastructure, automating workflows, and developing tools and solutions using Python, Terraform, JavaScript, Node.js, TypeScript, and Bash. Working across both infrastructure and development aspects of AI/ML, including GPU workloads, LLMs, Machine Learning, and Agentic AI solutions.",
+      "Cloud infrastructure and platform engineering across GCP and Azure: Kubernetes, Infrastructure as Code, CI/CD automation and AI/ML workloads.",
     downloadCv: "Download CV",
     contact: "Get in touch",
     photoAlt: "Portrait of Alan Szuster",
