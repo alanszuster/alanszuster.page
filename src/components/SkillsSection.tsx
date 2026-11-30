@@ -1,6 +1,8 @@
 import React from "react";
 import styles from "../styles/components/SkillsSection.module.css";
+import type { Dictionary } from "../i18n";
 
+// Technology names are kept in English in every language.
 const skills = [
   "Kubernetes",
   "GKE",
@@ -47,15 +49,17 @@ const skills = [
   "Git",
 ];
 
-export default function SkillsSection() {
+export default function SkillsSection({
+  dict,
+}: {
+  dict: Dictionary["skills"];
+}) {
   return (
     <section id="skills" className={styles.skills}>
       <div className="container">
         <div className={styles.header}>
-          <h2 className={styles.sectionTitle}>Skills</h2>
-          <p className={styles.lead}>
-            The stack I use daily across platform, cloud and AI workloads.
-          </p>
+          <h2 className={styles.sectionTitle}>{dict.title}</h2>
+          <p className={styles.lead}>{dict.lead}</p>
         </div>
         <ul className={styles.chips}>
           {skills.map((item) => (

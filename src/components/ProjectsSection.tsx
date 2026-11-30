@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
 import styles from "../styles/components/ProjectsSection.module.css";
-import { projects, workProjects } from "../content/projects";
+import { projects } from "../content/projects";
+import { format, localePath, type Dictionary, type Locale } from "../i18n";
 
 type Card = {
   key: string;
@@ -12,31 +13,42 @@ type Card = {
   href?: string;
 };
 
-const cards: Card[] = [
-  ...workProjects.map((p) => ({
-    key: p.title,
-    title: p.title,
-    summary: p.summary,
-    tags: p.tags,
-  })),
-  ...projects.map((p) => ({
-    key: p.slug,
-    title: p.title,
-    summary: p.summary,
-    tags: p.stack.slice(0, 4),
-    href: `/projects/${p.slug}`,
-  })),
-];
+export default function ProjectsSection({
+  lang,
+  dict,
+}: {
+  lang: Locale;
+  dict: Dictionary["projects"];
+}) {
+  const cards: Card[] = [
+    ...dict.work.map((p) => ({
+      key: p.title,
+      title: p.title,
+      summary: p.summary,
+      tags: p.tags,
+    })),
+    ...projects.flatMap((p) => {
+      const text = dict.items[p.slug];
+      return text
+        ? [
+            {
+              key: p.slug,
+              title: text.title,
+              summary: text.summary,
+              tags: p.stack.slice(0, 4),
+              href: localePath(lang, `/projects/${p.slug}`),
+            },
+          ]
+        : [];
+    }),
+  ];
 
-export default function ProjectsSection() {
   return (
     <section id="projects" className={styles.projects}>
       <div className="container">
         <div className={styles.header}>
-          <h2 className={styles.sectionTitle}>Projects</h2>
-          <p className={styles.lead}>
-            Selected projects from my work and my own time.
-          </p>
+          <h2 className={styles.sectionTitle}>{dict.title}</h2>
+          <p className={styles.lead}>{dict.lead}</p>
         </div>
 
         <ul className={styles.grid}>
@@ -61,9 +73,9 @@ export default function ProjectsSection() {
                 <Link
                   href={card.href}
                   className={styles.more}
-                  aria-label={`Read more about ${card.title}`}
+                  aria-label={format(dict.readMoreAria, { title: card.title })}
                 >
-                  Read more →
+                  {dict.readMore}
                 </Link>
               ) : null}
             </li>

@@ -1,19 +1,24 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { getDictionary, hasLocale, localePath } from "../../i18n";
 
 export default function NotFound() {
   const router = useRouter();
+  const langParam = useParams<{ lang?: string }>()?.lang;
+  const lang = langParam && hasLocale(langParam) ? langParam : "en";
+  const dict = getDictionary(lang).notFound;
+  const home = localePath(lang, "/");
 
   useEffect(() => {
     // Redirect to home page after 3 seconds
     const timer = setTimeout(() => {
-      router.push("/");
+      router.push(home);
     }, 3000);
 
     return () => clearTimeout(timer);
-  }, [router]);
+  }, [router, home]);
 
   return (
     <div
@@ -26,14 +31,12 @@ export default function NotFound() {
     >
       <h1 style={{ fontSize: "3rem", color: "#333" }}>404</h1>
       <h2 style={{ fontSize: "1.5rem", color: "#666", marginBottom: "20px" }}>
-        Page Not Found
+        {dict.title}
       </h2>
       <p style={{ fontSize: "1rem", color: "#888", marginBottom: "30px" }}>
-        The page you&apos;re looking for doesn&apos;t exist.
+        {dict.text}
       </p>
-      <p style={{ fontSize: "0.9rem", color: "#999" }}>
-        Redirecting to home page in 3 seconds...
-      </p>
+      <p style={{ fontSize: "0.9rem", color: "#999" }}>{dict.redirecting}</p>
       <button
         style={{
           marginTop: "30px",
@@ -45,9 +48,9 @@ export default function NotFound() {
           cursor: "pointer",
           fontSize: "1rem",
         }}
-        onClick={() => router.push("/")}
+        onClick={() => router.push(home)}
       >
-        Go Home Now
+        {dict.goHome}
       </button>
     </div>
   );

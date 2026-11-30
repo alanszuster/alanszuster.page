@@ -1,6 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
+"use client";
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { FaDice, FaEraser, FaList, FaMagic, FaUndo } from "react-icons/fa";
 import styles from "../styles/components/AIPlaygroundSection.module.css";
+import type { Dictionary } from "../i18n";
 import {
   describeError,
   displayPredictions,
@@ -23,13 +26,6 @@ const MODEL_LINE_WIDTH = 22;
 const MIN_EXTENT = 40;
 
 const LOW_CONFIDENCE = 40;
-
-const HEALTH_MESSAGES: Record<string, string> = {
-  auth_failed: "API is reachable, but authentication failed",
-  model_unavailable: "API is reachable, but the model is not loaded",
-  unreachable: "API is not reachable",
-  misconfigured: "API is not configured",
-};
 
 // Re-check after the visitor comes back to the tab, but not more often than this.
 const HEALTH_RECHECK_MS = 60_000;
@@ -90,7 +86,11 @@ function renderForModel(strokes: Point[][]): string | null {
   return out.toDataURL("image/png");
 }
 
-export default function AIPlaygroundSection() {
+export default function AIPlaygroundSection({
+  dict,
+}: {
+  dict: Dictionary["playground"];
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const strokesRef = useRef<Point[][]>([]);
   const activeStrokeRef = useRef<Point[] | null>(null);
@@ -169,11 +169,11 @@ export default function AIPlaygroundSection() {
   const noteApiResult = (status: number | null) => {
     const markHealthy = () => {
       setApiHealthy(true);
-      setApiHealth("healthy");
+      setApiHealth(dict.health.healthy);
     };
     const markBroken = (key: string) => {
       setApiHealthy(false);
-      setApiHealth(HEALTH_MESSAGES[key]);
+      setApiHealth(dict.health[key]);
     };
 
     if (status === null) markBroken("unreachable");
@@ -188,7 +188,7 @@ export default function AIPlaygroundSection() {
 
     const image = renderForModel(strokesRef.current);
     if (!image) {
-      setError("Draw something first before predicting.");
+      setError(dict.errors.drawFirst);
       return;
     }
 
@@ -215,7 +215,9 @@ export default function AIPlaygroundSection() {
       if (!response.ok) {
         const errorData = await response.json().catch(() => null);
         setPredictions([]);
-        setError(describeError(response.status, errorData?.error));
+        setError(
+          describeError(response.status, errorData?.error, dict.errors)
+        );
         return;
       }
 
@@ -226,8 +228,8 @@ export default function AIPlaygroundSection() {
       setPredictions([]);
       setError(
         err instanceof DOMException && err.name === "AbortError"
-          ? "The model took too long to respond. Please try again."
-          : "Failed to connect to the server"
+          ? dict.errors.timeout
+          : dict.errors.connect
       );
     } finally {
       clearTimeout(slowTimer);
@@ -248,7 +250,9 @@ export default function AIPlaygroundSection() {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => null);
-        setError(describeError(response.status, errorData?.error));
+        setError(
+          describeError(response.status, errorData?.error, dict.errors)
+        );
         return null;
       }
 
@@ -257,7 +261,7 @@ export default function AIPlaygroundSection() {
       return classesRef.current;
     } catch {
       noteApiResult(null);
-      setError("Failed to connect to the server");
+      setError(dict.errors.connect);
       return null;
     }
   };
@@ -280,7 +284,7 @@ export default function AIPlaygroundSection() {
     setError(null);
   };
 
-  const checkApiHealth = async () => {
+  const checkApiHealth = useCallback(async () => {
     // /api/health checks the whole path (reachable, authenticated, model loaded)
     lastHealthCheck.current = Date.now();
     try {
@@ -288,17 +292,17 @@ export default function AIPlaygroundSection() {
       const data = await response.json().catch(() => null);
       if (response.ok && data?.status === "ok") {
         setApiHealthy(true);
-        setApiHealth("healthy");
+        setApiHealth(dict.health.healthy);
         setApiVersion(typeof data.version === "string" ? data.version : null);
         return;
       }
       setApiHealthy(false);
-      setApiHealth(HEALTH_MESSAGES[data?.status] ?? "unhealthy");
+      setApiHealth(dict.health[data?.status] ?? dict.health.unhealthy);
     } catch {
       setApiHealthy(false);
-      setApiHealth("not reachable");
+      setApiHealth(dict.health.notReachable);
     }
-  };
+  }, [dict]);
 
   useEffect(() => {
     // Fetch on mount: state is only set after the await, not synchronously.
@@ -315,7 +319,7 @@ export default function AIPlaygroundSection() {
     };
     document.addEventListener("visibilitychange", recheck);
     return () => document.removeEventListener("visibilitychange", recheck);
-  }, []);
+  }, [checkApiHealth]);
 
   const handleUndo = () => {
     const ctx = canvasRef.current?.getContext("2d");
@@ -355,36 +359,25 @@ export default function AIPlaygroundSection() {
     <section id="ai-playground" className={styles.aiPlayground}>
       <div className="container">
         <div className={styles.header}>
-          <h2 className={styles.sectionHeading}>AI Playground</h2>
-          <h3 className={styles.sectionSubheading}>
-            Draw a sketch and let the model classify it.
-          </h3>
+          <h2 className={styles.sectionHeading}>{dict.title}</h2>
+          <h3 className={styles.sectionSubheading}>{dict.subtitle}</h3>
           <p className={styles.about}>
-            This is a live demo of{" "}
+            {dict.aboutIntro}{" "}
             <a
               href="https://github.com/alanszuster/doodleai"
               target="_blank"
               rel="noopener noreferrer"
             >
-              doodleai
+              {dict.aboutLink}
             </a>
-            , my own sketch-recognition project. A custom convolutional neural
-            network, trained on Google&apos;s Quick Draw! dataset, recognises
-            120 hand-drawn categories and returns its top three guesses with
-            confidence scores.
+            {dict.aboutRest}
           </p>
           <ul className={styles.facts}>
-            <li>Python + TensorFlow</li>
-            <li>Custom CNN</li>
-            <li>REST API with OIDC auth and rate limiting</li>
-            <li>Docker</li>
-            <li>Hosted on Hugging Face Spaces</li>
+            {dict.facts.map((fact) => (
+              <li key={fact}>{fact}</li>
+            ))}
           </ul>
-          <p className={styles.note}>
-            Your drawing goes through this site&apos;s server to the model API,
-            so no API credentials ever reach your browser. The demo is rate
-            limited, so give it a moment between predictions.
-          </p>
+          <p className={styles.note}>{dict.note}</p>
         </div>
 
         <div className={styles.playgroundShell}>
@@ -398,7 +391,7 @@ export default function AIPlaygroundSection() {
                   }`}
                   role="status"
                 >
-                  <strong>API status:</strong> {apiHealth}
+                  <strong>{dict.apiStatus}</strong> {apiHealth}
                   {apiHealthy && apiVersion && (
                     <span className={styles.apiVersion}>
                       {" · "}
@@ -417,7 +410,7 @@ export default function AIPlaygroundSection() {
                   height="600"
                   className={styles.drawingCanvas}
                   role="img"
-                  aria-label="Drawing area. Draw with a mouse, finger or stylus."
+                  aria-label={dict.canvasLabel}
                   onPointerDown={handlePointerDown}
                   onPointerMove={handlePointerMove}
                   onPointerUp={handlePointerEnd}
@@ -431,13 +424,13 @@ export default function AIPlaygroundSection() {
                   className={styles.controlButton}
                   onClick={handleUndo}
                 >
-                  <FaUndo className="icon" aria-hidden="true" /> Undo
+                  <FaUndo className="icon" aria-hidden="true" /> {dict.undo}
                 </button>
                 <button
                   className={styles.controlButton}
                   onClick={clearCanvas}
                 >
-                  <FaEraser className="icon" aria-hidden="true" /> Clear
+                  <FaEraser className="icon" aria-hidden="true" /> {dict.clear}
                 </button>
                 <button
                   className={styles.primaryButton}
@@ -446,34 +439,33 @@ export default function AIPlaygroundSection() {
                   aria-busy={isPredicting}
                 >
                   <FaMagic className="icon" aria-hidden="true" />{" "}
-                  {isPredicting ? "Predicting…" : "Predict Draw"}
+                  {isPredicting ? dict.predicting : dict.predict}
                 </button>
                 <button
                   className={`${styles.controlButton} ${styles.controlButtonGhost}`}
                   onClick={handleGetKnownClasses}
                 >
-                  <FaList className="icon" aria-hidden="true" /> Get Known Classes
+                  <FaList className="icon" aria-hidden="true" /> {dict.getClasses}
                 </button>
                 <button
                   className={`${styles.controlButton} ${styles.controlButtonGhost}`}
                   onClick={handleGetRandomClass}
                 >
-                  <FaDice className="icon" aria-hidden="true" /> Get Random Class
+                  <FaDice className="icon" aria-hidden="true" /> {dict.getRandom}
                 </button>
               </div>
 
               <div aria-live="polite">
                 {isPredicting && isSlow && (
                   <div className={styles.slowNotice}>
-                    Waking up the model, the first prediction can take a
-                    little longer…
+                    {dict.slowNotice}
                   </div>
                 )}
 
                 {/* Dynamic Sections */}
                 {activeSection === "predictions" && topGuess && (
                   <div className={styles.predictions}>
-                    <h4>Top guesses</h4>
+                    <h4>{dict.topGuesses}</h4>
                     <ul className={styles.resultList}>
                       {predictions.map((prediction, index) => {
                         const percent = Math.max(
@@ -490,7 +482,9 @@ export default function AIPlaygroundSection() {
                                     : styles.resultName
                                 }
                               >
-                                {prediction.class}
+                                {prediction.class === "You"
+                                  ? dict.you
+                                  : prediction.class}
                               </span>
                               <span>
                                 {prediction.confidence === 101 && prediction.class === "You"
@@ -514,8 +508,7 @@ export default function AIPlaygroundSection() {
                     </ul>
                     {topGuess.confidence < LOW_CONFIDENCE && (
                       <p className={styles.hint}>
-                        Not very sure about this one. Try one simple object,
-                        drawn large, with a continuous line.
+                        {dict.lowConfidence}
                       </p>
                     )}
                   </div>
@@ -524,7 +517,7 @@ export default function AIPlaygroundSection() {
                 {activeSection === "knownClasses" &&
                   knownClasses.length > 0 && (
                     <div className={styles.predictions}>
-                      <h4>Known Classes:</h4>
+                      <h4>{dict.knownClasses}</h4>
                       <p>{knownClasses.join(", ")}</p>
                     </div>
                   )}
@@ -532,21 +525,21 @@ export default function AIPlaygroundSection() {
                 {randomWord && (
                   <div className={styles.challengeWord}>
                     <div>
-                      <strong>Try to draw:</strong> {randomWord}
+                      <strong>{dict.tryToDraw}</strong> {randomWord}
                     </div>
                     {challengeResult === "hit" && (
                       <div className={styles.challengeResult}>
-                        Nailed it! The model recognised it.
+                        {dict.hit}
                       </div>
                     )}
                     {challengeResult === "close" && (
                       <div className={styles.challengeResult}>
-                        Close! It was in the model&apos;s top three.
+                        {dict.close}
                       </div>
                     )}
                     {challengeResult === "miss" && (
                       <div className={styles.challengeResult}>
-                        Not this time. Clear and try again.
+                        {dict.miss}
                       </div>
                     )}
                   </div>
@@ -555,36 +548,18 @@ export default function AIPlaygroundSection() {
                 {/* Error Section */}
                 {error && (
                   <div className={styles["alert-danger"]}>
-                    <strong>Error:</strong> {error}
+                    <strong>{dict.errorLabel}</strong> {error}
                   </div>
                 )}
               </div>
 
               {/* Instructions Section */}
               <div className={styles.instructions}>
-                <h4>How to use:</h4>
+                <h4>{dict.howTitle}</h4>
                 <ul className={styles.instructionsList}>
-                  <li>
-                    Draw one simple object on the canvas with your mouse, finger
-                    or stylus
-                  </li>
-                  <li>
-                    Click &quot;Predict Draw&quot; to let AI analyze your
-                    artwork
-                  </li>
-                  <li>
-                    Your sketch is automatically cropped, centred and scaled to
-                    match the training data before it is sent
-                  </li>
-                  <li>
-                    Use &quot;Get Known Classes&quot; to see all available
-                    drawing categories
-                  </li>
-                  <li>
-                    Use &quot;Get Random Class&quot; for a drawing challenge:
-                    the model tells you if it got it
-                  </li>
-                  <li>Click &quot;Clear&quot; to start over</li>
+                  {dict.how.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
                 </ul>
               </div>
             </div>

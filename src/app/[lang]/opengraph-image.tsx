@@ -1,8 +1,13 @@
 import { ImageResponse } from "next/og";
+import { locales } from "../../i18n";
 
 export const alt = "Alan Szuster — Site Reliability Engineer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
 
 export default function OpenGraphImage() {
   return new ImageResponse(

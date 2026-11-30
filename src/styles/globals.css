@@ -316,3 +316,27 @@ nav .hamburger.active span:nth-child(3) {
 svg.icon {
   vertical-align: -0.125em;
 }
+
+/* Language switch ("PL" / "EN"): a round pill like the social icons. It has its
+   own rules because project pages show it outside .social-icons. */
+nav a.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+nav a.lang-switch:hover {
+  transform: translateY(-2px);
+  color: var(--text);
+  border-color: rgba(68, 217, 168, 0.5);
+}

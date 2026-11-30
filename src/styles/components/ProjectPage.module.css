@@ -1,3 +1,9 @@
+.navActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .navBack {
   color: var(--text-muted);
   text-decoration: none;

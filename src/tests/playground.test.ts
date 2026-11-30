@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import { describeError, displayPredictions, redrawStrokes } from "../utils/playground";
+import { getDictionary } from "../i18n";
 
 describe("displayPredictions", () => {
   it("only replaces normal predictions when the detector signals a match", () => {
@@ -19,6 +20,13 @@ describe("describeError", () => {
     expect(describeError(429, "Too Many Requests")).toMatch(/give it a minute/i);
     expect(describeError(403, "Request blocked")).toMatch(/reload the page/i);
     expect(describeError(504)).toMatch(/too long/i);
+  });
+
+  it("uses the Polish messages and never shows the API's English text", () => {
+    const { errors } = getDictionary("pl").playground;
+    expect(describeError(429, "Too Many Requests", errors)).toMatch(/poczekaj minutę/i);
+    expect(describeError(400, "Invalid image data", errors)).toMatch(/rysunku/i);
+    expect(describeError(500, "Internal server error", errors)).toBe("Wystąpił błąd");
   });
 
   it("keeps the API's own message for other errors, with a fallback", () => {

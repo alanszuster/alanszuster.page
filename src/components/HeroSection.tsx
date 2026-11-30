@@ -2,32 +2,19 @@ import React from "react";
 import Image from "next/image";
 import { FaDownload } from "react-icons/fa";
 import styles from "../styles/components/HeroSection.module.css";
+import type { Dictionary } from "../i18n";
 
-export default function HeroSection() {
+export default function HeroSection({ dict }: { dict: Dictionary["hero"] }) {
   return (
     <section id="home" className={styles.hero}>
       <div className="container">
         <div className={styles.grid}>
           <div className={styles.heroText}>
-            <p className={styles.eyebrow}>
-              Cloud • Platform • DevOps • AIOps • Software Engineering • AI Engineering
-            </p>
+            <p className={styles.eyebrow}>{dict.eyebrow}</p>
             <h1 className={styles.heroTitle}>Alan Szuster</h1>
-            <p className={styles.heroSubtitle}>Site Reliability Engineer</p>
-            <p className={styles.heroDescription}>
-              Working on cloud infrastructure and platform engineering across
-              GCP and Azure, focusing on Kubernetes, container orchestration,
-              Infrastructure as Code, CI/CD automation, and cloud-native
-              environments.
-            </p>
-            <p className={styles.heroDescription}>
-              Designing, maintaining, and improving infrastructure, automating
-              workflows, and developing tools and solutions using Python,
-              Terraform, JavaScript, Node.js, TypeScript, and Bash. Working
-              across both infrastructure and development aspects of AI/ML,
-              including GPU workloads, LLMs, Machine Learning, and Agentic AI
-              solutions.
-            </p>
+            <p className={styles.heroSubtitle}>{dict.subtitle}</p>
+            <p className={styles.heroDescription}>{dict.intro}</p>
+            <p className={styles.heroDescription}>{dict.detail}</p>
             <div className={styles.heroActions}>
               <a
                 href="/Alan-Szuster-CV.pdf"
@@ -35,20 +22,20 @@ export default function HeroSection() {
                 className={styles.primaryAction}
               >
                 <FaDownload aria-hidden="true" />
-                Download CV
+                {dict.downloadCv}
               </a>
               <a
                 href="mailto:alan@alanszuster.dev"
                 className={styles.secondaryAction}
               >
-                Get in touch
+                {dict.contact}
               </a>
             </div>
           </div>
           <div className={styles.photoWrap}>
             <Image
               src="/alan.jpg"
-              alt="Portrait of Alan Szuster"
+              alt={dict.photoAlt}
               width={320}
               height={400}
               priority
