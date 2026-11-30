@@ -1,0 +1,49 @@
+.about {
+  padding-top: 30px;
+}
+
+.header {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.sectionTitle {
+  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  margin-bottom: 12px;
+}
+
+.card {
+  max-width: 860px;
+  margin: 28px auto 0;
+  padding: 28px 30px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent-3);
+  background: linear-gradient(160deg, rgba(21, 33, 49, 0.95), rgba(16, 24, 36, 0.9));
+  box-shadow: var(--shadow-card);
+}
+
+.lead {
+  margin: 0 0 16px;
+  font-size: 1.18rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.text {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.8;
+  font-size: 1.02rem;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 20px 18px;
+  }
+
+  .lead {
+    font-size: 1.06rem;
+  }
+}

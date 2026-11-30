@@ -416,3 +416,88 @@
     margin-bottom: 20px;
   }
 }
+
+/* Request log: looks like a terminal, shows only the visitor's own requests */
+.log {
+  margin-top: 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: rgba(10, 15, 22, 0.8);
+  padding: 12px 14px;
+  text-align: left;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    monospace;
+  font-size: 0.82rem;
+}
+
+.logHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+  color: var(--accent-3);
+  font-weight: 700;
+}
+
+.logNote {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.logLines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* Room for all lines from the start, so the page never jumps */
+  min-height: calc(6 * 1.6em);
+  line-height: 1.6;
+}
+
+.logEmpty {
+  color: var(--text-muted);
+}
+
+.logLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  white-space: nowrap;
+}
+
+.logTime,
+.logMs {
+  color: var(--text-muted);
+}
+
+.logMethod {
+  color: var(--accent);
+  min-width: 4ch;
+}
+
+.logPath {
+  color: var(--text);
+}
+
+.logStatus_ok {
+  color: #7be3ad;
+}
+
+.logStatus_warn {
+  color: var(--accent-2);
+}
+
+.logStatus_bad {
+  color: #ff8a8a;
+}
+
+@media (max-width: 640px) {
+  .log {
+    font-size: 0.74rem;
+    padding: 10px 12px;
+  }
+
+  .logLine {
+    gap: 0 8px;
+  }
+}

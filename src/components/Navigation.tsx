@@ -51,6 +51,7 @@ export default function Navigation({
       </div>
       <div className="links">
         <a href="#home">{dict.home}</a>
+        <a href="#about">{dict.about}</a>
         <a href="#experience">{dict.experience}</a>
         <a href="#projects">{dict.projects}</a>
         <a href="#skills">{dict.skills}</a>

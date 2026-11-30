@@ -118,7 +118,7 @@ export default async function ProjectPage({
 
   return (
     <>
-      <nav aria-label={dict.nav.ariaLabel}>
+      <nav className="nav-simple" aria-label={dict.nav.ariaLabel}>
         <div className="brand">
           <Link href={home} className="brand-link" aria-label={t.homeAria}>
             <Image

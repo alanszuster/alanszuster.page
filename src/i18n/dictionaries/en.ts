@@ -36,6 +36,7 @@ export const en = {
     logoAlt: "AS Logo",
     toggleMenu: "Toggle mobile menu",
     home: "Home",
+    about: "About",
     experience: "Experience",
     projects: "Projects",
     skills: "Skills",
@@ -65,6 +66,13 @@ export const en = {
     downloadCv: "Download CV",
     contact: "Get in touch",
     photoAlt: "Portrait of Alan Szuster",
+  },
+  about: {
+    title: "About me",
+    paragraphs: [
+      "I'm a Cloud & AI Engineer working across cloud infrastructure, platform engineering, automation, and modern AI technologies, including Agentic AI, LLMs, and Machine Learning.",
+      "My day-to-day work involves designing and maintaining cloud environments, Infrastructure as Code (IaC), developing automation, and coding solutions to real-world engineering challenges. I also work on exploring and developing AI-driven solutions, integrating LLMs and AI agents into practical workflows, and experimenting with new approaches to automation, intelligent systems, and AI-powered applications.",
+    ],
   },
   experience: {
     title: "Experience",
@@ -259,6 +267,11 @@ export const en = {
       generic: "An error occurred",
       /** Show the API's own message for other statuses (e.g. "Invalid image data"). */
       preferApiMessage: true,
+    },
+    log: {
+      title: "Request log",
+      note: "Your browser's own requests only. No server logs.",
+      empty: "Waiting for the first request…",
     },
     howTitle: "How to use:",
     how: [

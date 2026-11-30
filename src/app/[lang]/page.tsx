@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import HeroSection from "../../components/HeroSection";
+import AboutSection from "../../components/AboutSection";
 import AIPlaygroundSection from "../../components/AIPlaygroundSection";
 import ExperienceSection from "../../components/ExperienceSection";
 import Navigation from "../../components/Navigation";
@@ -61,6 +62,7 @@ export default async function HomePage({
       <ScrollEffects />
       <main id="main">
         <HeroSection dict={dict.hero} />
+        <AboutSection dict={dict.about} />
         <ExperienceSection dict={dict.experience} />
         <ProjectsSection lang={lang} dict={dict.projects} />
         <SkillsSection dict={dict.skills} />
