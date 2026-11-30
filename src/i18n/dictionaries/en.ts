@@ -50,6 +50,14 @@ export const en = {
     eyebrow:
       "Cloud • Platform • DevOps • AIOps • Software Engineering • AI Engineering",
     subtitle: "Site Reliability Engineer",
+    // Typed out one after another in the terminal line under the title.
+    typed: [
+      "Kubernetes on GKE & AKS",
+      "Terraform & IaC",
+      "AI agents & MCP",
+      "GPU workloads & LLMs",
+      "Platform engineering",
+    ],
     intro:
       "Working on cloud infrastructure and platform engineering across GCP and Azure, focusing on Kubernetes, container orchestration, Infrastructure as Code, CI/CD automation, and cloud-native environments.",
     detail:

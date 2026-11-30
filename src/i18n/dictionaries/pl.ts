@@ -45,6 +45,14 @@ export const pl: Dictionary = {
     eyebrow:
       "Cloud • Platform • DevOps • AIOps • Software Engineering • AI Engineering",
     subtitle: "Site Reliability Engineer",
+    // Typed out one after another in the terminal line under the title.
+    typed: [
+      "Kubernetes na GKE i AKS",
+      "Terraform i IaC",
+      "Agenci AI i MCP",
+      "Obciążenia GPU i LLM",
+      "Platform engineering",
+    ],
     intro:
       "Zajmuję się infrastrukturą chmurową i platform engineeringiem w GCP i Azure, ze szczególnym naciskiem na Kubernetes, orkiestrację kontenerów, Infrastructure as Code, automatyzację CI/CD i środowiska cloud-native.",
     detail:
