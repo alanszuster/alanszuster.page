@@ -55,9 +55,7 @@ export const pl: Dictionary = {
       "Platform engineering",
     ],
     intro:
-      "Zajmuję się infrastrukturą chmurową i platform engineeringiem w GCP i Azure, ze szczególnym naciskiem na Kubernetes, orkiestrację kontenerów, Infrastructure as Code, automatyzację CI/CD i środowiska cloud-native.",
-    detail:
-      "Projektuję, utrzymuję i ulepszam infrastrukturę, automatyzuję procesy oraz tworzę narzędzia i rozwiązania w Pythonie, Terraformie, JavaScripcie, Node.js, TypeScripcie i Bashu. Pracuję zarówno nad infrastrukturą, jak i nad rozwojem w obszarze AI/ML, w tym nad obciążeniami GPU, modelami LLM, uczeniem maszynowym i rozwiązaniami Agentic AI.",
+      "Infrastruktura chmurowa i platform engineering w GCP i Azure: Kubernetes, Infrastructure as Code, automatyzacja CI/CD oraz obciążenia AI/ML.",
     downloadCv: "Pobierz CV",
     contact: "Napisz do mnie",
     photoAlt: "Portret Alana Szustera",
