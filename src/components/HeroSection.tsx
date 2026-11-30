@@ -12,7 +12,7 @@ export default function HeroSection() {
               Cloud • Platform • DevOps • AIOps • Software Engineering • AI Engineering
             </p>
             <h1 className={styles.heroTitle}>Alan Szuster</h1>
-            <h2 className={styles.heroSubtitle}>Site Reliability Engineer</h2>
+            <p className={styles.heroSubtitle}>Site Reliability Engineer</p>
             <p className={styles.heroDescription}>
               Working on cloud infrastructure and platform engineering across
               GCP and Azure, focusing on Kubernetes, container orchestration,

@@ -10,6 +10,7 @@ import SkillsSection from "../components/SkillsSection";
 export default function HomePage() {
   useEffect(() => {
     const sections = document.querySelectorAll("section");
+    document.documentElement.classList.add("reveal");
     const navLinks = document.querySelectorAll("nav .links a");
 
     const observer = new IntersectionObserver(
@@ -88,6 +89,7 @@ export default function HomePage() {
 
     return () => {
       observer.disconnect();
+      document.documentElement.classList.remove("reveal");
       window.removeEventListener("scroll", handleScroll);
       sections.forEach((section) => {
         (section as HTMLElement).style.willChange = "auto";

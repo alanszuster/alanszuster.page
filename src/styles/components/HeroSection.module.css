@@ -37,6 +37,7 @@
 
 .heroSubtitle {
   margin: 0;
+  font-family: var(--font-display), "Segoe UI", sans-serif;
   font-size: clamp(1.1rem, 1.8vw, 1.4rem);
   color: var(--accent);
   font-weight: 600;

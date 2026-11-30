@@ -66,14 +66,16 @@ a {
 section {
   position: relative;
   padding: 100px 0;
-  opacity: 0;
-  transform: translateY(44px);
   transition: opacity 0.55s ease, transform 0.55s ease;
 }
 
-section.visible {
-  opacity: 1;
-  transform: translateY(0);
+/* Scroll-reveal is progressive enhancement: content stays visible without JS
+   (crawlers, failed hydration). The `reveal` class is added by page.tsx once
+   the observer is running. The hero is above the fold, so it never hides
+   (keeps LCP fast). */
+html.reveal section:not(#home):not(.visible) {
+  opacity: 0;
+  transform: translateY(44px);
 }
 
 nav {
@@ -294,7 +296,7 @@ nav .hamburger.active span:nth-child(3) {
     animation-duration: 0.01ms !important;
   }
 
-  section {
+  html.reveal section:not(#home):not(.visible) {
     transform: none;
   }
 }
