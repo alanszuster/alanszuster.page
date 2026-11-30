@@ -141,7 +141,9 @@ export const metadata: Metadata = {
   // Set these in Vercel to verify the site in Google Search Console / Bing
   // Webmaster Tools (HTML-tag method). Omitted from the page when unset.
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    google:
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ??
+      "CR9W_Vt8n1-Oz9vw6ElyULPW_MZStHytmS76HV_HewQ",
     other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
       ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
       : undefined,
