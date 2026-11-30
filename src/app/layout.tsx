@@ -143,7 +143,7 @@ export const metadata: Metadata = {
   verification: {
     google:
       process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ??
-      "CR9W_Vt8n1-Oz9vw6ElyULPW_MZStHytmS76HV_HewQ",
+      "fTpi5bugBinI4yP47G21B79XVyrM9hpwbfUgjEMK8r0",
     other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
       ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
       : undefined,
