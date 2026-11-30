@@ -594,32 +594,29 @@ export default function AIPlaygroundSection({
                   <span>{dict.log.title}</span>
                   <span className={styles.logNote}>{dict.log.note}</span>
                 </div>
-                <ol
-                  className={styles.logLines}
-                  role="log"
-                  aria-live="off"
-                  aria-label={dict.log.title}
-                >
-                  {log.length === 0 ? (
-                    <li className={styles.logEmpty}>{dict.log.empty}</li>
-                  ) : (
-                    log.map((entry) => (
-                      <li key={entry.id} className={styles.logLine}>
-                        <span className={styles.logTime}>{entry.time}</span>
-                        <span className={styles.logMethod}>{entry.method}</span>
-                        <span className={styles.logPath}>{entry.path}</span>
-                        <span
-                          className={
-                            styles[`logStatus_${statusTone(entry.status)}`]
-                          }
-                        >
-                          {entry.status}
-                        </span>
-                        <span className={styles.logMs}>{entry.ms} ms</span>
-                      </li>
-                    ))
-                  )}
-                </ol>
+                <div role="log" aria-live="off" aria-label={dict.log.title}>
+                  <ol className={styles.logLines}>
+                    {log.length === 0 ? (
+                      <li className={styles.logEmpty}>{dict.log.empty}</li>
+                    ) : (
+                      log.map((entry) => (
+                        <li key={entry.id} className={styles.logLine}>
+                          <span className={styles.logTime}>{entry.time}</span>
+                          <span className={styles.logMethod}>{entry.method}</span>
+                          <span className={styles.logPath}>{entry.path}</span>
+                          <span
+                            className={
+                              styles[`logStatus_${statusTone(entry.status)}`]
+                            }
+                          >
+                            {entry.status}
+                          </span>
+                          <span className={styles.logMs}>{entry.ms} ms</span>
+                        </li>
+                      ))
+                    )}
+                  </ol>
+                </div>
               </div>
 
               {/* Instructions Section */}

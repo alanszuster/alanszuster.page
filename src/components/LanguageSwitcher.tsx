@@ -25,7 +25,8 @@ export default function LanguageSwitcher({ href, label, name, lang }: Props) {
       hrefLang={lang}
       lang={lang}
       className="lang-switch"
-      aria-label={name}
+      // The visible text ("PL") must be part of the accessible name.
+      aria-label={`${label} (${name})`}
       title={name}
       onClick={(e) => {
         // Carry the current section over; the browser then follows the link.
