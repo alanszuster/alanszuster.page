@@ -48,14 +48,14 @@ export const pl: Dictionary = {
     subtitle: "Site Reliability Engineer",
     // Typed out one after another in the terminal line under the title.
     typed: [
-      "Kubernetes na GKE i AKS",
-      "Terraform i IaC",
       "Agenci AI i MCP",
-      "Obciążenia GPU i LLM",
+      "Kubernetes na GKE i AKS",
+      "LLM i obciążenia GPU",
+      "Terraform i IaC",
       "Platform engineering",
     ],
     intro:
-      "Infrastruktura chmurowa i platform engineering w GCP i Azure: Kubernetes, Infrastructure as Code, automatyzacja CI/CD oraz obciążenia AI/ML.",
+      "Inżynieria chmury, platform i AI w GCP i Azure: agenci AI, modele LLM i ML na bazie Kubernetes, Infrastructure as Code i automatyzacji CI/CD.",
     downloadCv: "Pobierz CV",
     contact: "Napisz do mnie",
     photoAlt: "Portret Alana Szustera",

@@ -53,14 +53,14 @@ export const en = {
     subtitle: "Site Reliability Engineer",
     // Typed out one after another in the terminal line under the title.
     typed: [
-      "Kubernetes on GKE & AKS",
-      "Terraform & IaC",
       "AI agents & MCP",
-      "GPU workloads & LLMs",
+      "Kubernetes on GKE & AKS",
+      "LLMs & GPU workloads",
+      "Terraform & IaC",
       "Platform engineering",
     ],
     intro:
-      "Cloud infrastructure and platform engineering across GCP and Azure: Kubernetes, Infrastructure as Code, CI/CD automation and AI/ML workloads.",
+      "Cloud, platform and AI engineering across GCP and Azure: AI agents, LLMs and ML on top of Kubernetes, Infrastructure as Code and CI/CD automation.",
     downloadCv: "Download CV",
     contact: "Get in touch",
     photoAlt: "Portrait of Alan Szuster",

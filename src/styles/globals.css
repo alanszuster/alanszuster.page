@@ -248,7 +248,7 @@ nav .hamburger.active span:nth-child(3) {
 
 /* The menu collapses early enough that six links (the Polish ones are
    longer) never crowd the logo and the icons. */
-@media (max-width: 1280px) {
+@media (max-width: 1279px) {
   nav {
     height: auto;
     min-height: 72px;
@@ -360,7 +360,7 @@ nav .hamburger.active span:nth-child(3) {
   }
 }
 
-@media (max-width: 1280px) {
+@media (max-width: 1279px) {
   nav {
     background: rgba(15, 20, 27, 0.97);
   }
