@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import { FaDownload } from "react-icons/fa";
 import styles from "../styles/components/HeroSection.module.css";
 
 export default function HeroSection() {
@@ -33,7 +34,7 @@ export default function HeroSection() {
                 download
                 className={styles.primaryAction}
               >
-                <i className="fas fa-download" aria-hidden="true"></i>
+                <FaDownload aria-hidden="true" />
                 Download CV
               </a>
               <a
@@ -51,6 +52,7 @@ export default function HeroSection() {
               width={320}
               height={400}
               priority
+              fetchPriority="high"
               className={styles.photo}
             />
           </div>

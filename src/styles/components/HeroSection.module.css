@@ -166,8 +166,8 @@
   display: block;
 }
 
-.primaryAction i,
-.secondaryAction i {
+.primaryAction svg,
+.secondaryAction svg {
   margin-right: 8px;
 }
 

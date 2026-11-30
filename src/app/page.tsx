@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Image from "next/image";
+import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
 import HeroSection from "../components/HeroSection";
 import AIPlaygroundSection from "../components/AIPlaygroundSection";
 import ExperienceSection from "../components/ExperienceSection";
@@ -158,7 +159,7 @@ export default function HomePage() {
             rel="noopener noreferrer"
             aria-label="GitHub"
           >
-            <i className="fab fa-github"></i>
+            <FaGithub aria-hidden="true" />
           </a>
           <a
             href="https://linkedin.com/in/alan-szuster"
@@ -166,10 +167,10 @@ export default function HomePage() {
             rel="noopener noreferrer"
             aria-label="LinkedIn"
           >
-            <i className="fab fa-linkedin"></i>
+            <FaLinkedin aria-hidden="true" />
           </a>
           <a href="mailto:alan@alanszuster.dev" aria-label="Email">
-            <i className="fas fa-envelope"></i>
+            <FaEnvelope aria-hidden="true" />
           </a>
         </div>
       </nav>

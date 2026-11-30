@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { FaDice, FaEraser, FaList, FaMagic, FaUndo } from "react-icons/fa";
 import styles from "../styles/components/AIPlaygroundSection.module.css";
 import {
   describeError,
@@ -430,13 +431,13 @@ export default function AIPlaygroundSection() {
                   className={styles.controlButton}
                   onClick={handleUndo}
                 >
-                  <i className="fas fa-undo"></i> Undo
+                  <FaUndo className="icon" aria-hidden="true" /> Undo
                 </button>
                 <button
                   className={styles.controlButton}
                   onClick={clearCanvas}
                 >
-                  <i className="fas fa-eraser"></i> Clear
+                  <FaEraser className="icon" aria-hidden="true" /> Clear
                 </button>
                 <button
                   className={styles.primaryButton}
@@ -444,20 +445,20 @@ export default function AIPlaygroundSection() {
                   disabled={isPredicting}
                   aria-busy={isPredicting}
                 >
-                  <i className="fas fa-magic"></i>{" "}
+                  <FaMagic className="icon" aria-hidden="true" />{" "}
                   {isPredicting ? "Predicting…" : "Predict Draw"}
                 </button>
                 <button
                   className={`${styles.controlButton} ${styles.controlButtonGhost}`}
                   onClick={handleGetKnownClasses}
                 >
-                  <i className="fas fa-list"></i> Get Known Classes
+                  <FaList className="icon" aria-hidden="true" /> Get Known Classes
                 </button>
                 <button
                   className={`${styles.controlButton} ${styles.controlButtonGhost}`}
                   onClick={handleGetRandomClass}
                 >
-                  <i className="fas fa-dice"></i> Get Random Class
+                  <FaDice className="icon" aria-hidden="true" /> Get Random Class
                 </button>
               </div>
 

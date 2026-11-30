@@ -4,14 +4,14 @@ import { withBotId } from "botid/next/config";
 const isDev = process.env.NODE_ENV !== "production";
 
 // Content Security Policy tuned to what the site loads:
-// - Font Awesome CSS + webfonts from cdnjs
+// - Font Awesome is bundled from npm (same-origin CSS + webfonts)
 // - Vercel Analytics (same-origin /_vercel/insights, debug script on va.vercel-scripts.com)
 // - Next.js needs inline scripts/styles for hydration (no nonce setup), and eval in dev
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com",
-  "font-src 'self' data: https://cdnjs.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   "img-src 'self' data: blob:",
   "connect-src 'self' https://va.vercel-scripts.com",
   "object-src 'none'",
