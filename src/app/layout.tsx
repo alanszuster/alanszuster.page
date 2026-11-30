@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Manrope, Sora } from "next/font/google";
 import "../styles/globals.css";
 import { Analytics } from "@vercel/analytics/next";
+import { siteName, siteUrl } from "../content/site";
 
 const bodyFont = Manrope({
   subsets: ["latin"],
@@ -13,10 +14,6 @@ const displayFont = Sora({
   variable: "--font-display",
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.alanszuster.dev";
-
-const siteName = "Alan Szuster";
 const siteTitle = "Alan Szuster - Site Reliability Engineer";
 // Keep under ~160 characters so search results don't truncate it.
 const siteDescription =

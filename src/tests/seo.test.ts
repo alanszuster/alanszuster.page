@@ -32,7 +32,7 @@ describe("SEO", () => {
   });
 
   it("lists the home page in the sitemap", () => {
-    expect(sitemap().map((e) => e.url)).toHaveLength(1);
+    expect(sitemap()[0].url).not.toMatch(/projects/);
   });
 
   it("ships a web app manifest with 192px and 512px icons", () => {

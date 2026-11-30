@@ -6,6 +6,7 @@ import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
 import HeroSection from "../components/HeroSection";
 import AIPlaygroundSection from "../components/AIPlaygroundSection";
 import ExperienceSection from "../components/ExperienceSection";
+import ProjectsSection from "../components/ProjectsSection";
 import SkillsSection from "../components/SkillsSection";
 
 export default function HomePage() {
@@ -14,45 +15,50 @@ export default function HomePage() {
     document.documentElement.classList.add("reveal");
     const navLinks = document.querySelectorAll("nav .links a");
 
-    const observer = new IntersectionObserver(
+    // Reveal a section as soon as any part of it is on screen. A ratio-based
+    // threshold (e.g. 20%) never fires for sections taller than ~5x the
+    // viewport, such as the project list on a phone, which then stay hidden.
+    const revealObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-
-            const id = entry.target.getAttribute("id");
-            if (id) {
-              navLinks.forEach((link) => link.classList.remove("active"));
-
-              const activeLink = document.querySelector(
-                `nav .links a[href="#${id}"]`
-              );
-              if (activeLink) {
-                activeLink.classList.add("active");
-              }
-
-              history.replaceState(null, "", `#${id}`);
-            }
-
-            const sectionId = entry.target.getAttribute("id");
-            if (sectionId === "ai-playground") {
-              (entry.target as HTMLElement).style.setProperty(
-                "--animation-delay",
-                "0.3s"
-              );
-            }
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("visible");
+          if (entry.target.getAttribute("id") === "ai-playground") {
+            (entry.target as HTMLElement).style.setProperty(
+              "--animation-delay",
+              "0.3s"
+            );
           }
+          revealObserver.unobserve(entry.target);
         });
       },
-      {
-        threshold: [0.2, 0.5, 0.8],
-        rootMargin: "-10% 0px -10% 0px",
-      }
+      { threshold: 0, rootMargin: "0px 0px -8% 0px" }
+    );
+
+    // The active section is the one crossing a thin band in the middle of the
+    // viewport. It drives the menu highlight and the #hash, and works the same
+    // for short and very tall sections.
+    const spyObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.getAttribute("id");
+          if (!id) return;
+
+          navLinks.forEach((link) => link.classList.remove("active"));
+          document
+            .querySelector(`nav .links a[href="#${id}"]`)
+            ?.classList.add("active");
+          history.replaceState(null, "", `#${id}`);
+        });
+      },
+      { threshold: 0, rootMargin: "-45% 0px -50% 0px" }
     );
 
     sections.forEach((section) => {
       (section as HTMLElement).style.willChange = "transform, opacity";
-      observer.observe(section);
+      revealObserver.observe(section);
+      spyObserver.observe(section);
     });
 
     const smoothScrollLinks = document.querySelectorAll('a[href^="#"]');
@@ -89,7 +95,8 @@ export default function HomePage() {
     window.addEventListener("scroll", handleScroll);
 
     return () => {
-      observer.disconnect();
+      revealObserver.disconnect();
+      spyObserver.disconnect();
       document.documentElement.classList.remove("reveal");
       window.removeEventListener("scroll", handleScroll);
       sections.forEach((section) => {
@@ -149,6 +156,7 @@ export default function HomePage() {
         <div className="links">
           <a href="#home">Home</a>
           <a href="#experience">Experience</a>
+          <a href="#projects">Projects</a>
           <a href="#skills">Skills</a>
           <a href="#ai-playground">AI/ML Playground</a>
         </div>
@@ -177,6 +185,7 @@ export default function HomePage() {
       <main id="main">
         <HeroSection />
         <ExperienceSection />
+        <ProjectsSection />
         <SkillsSection />
         <AIPlaygroundSection />
       </main>
