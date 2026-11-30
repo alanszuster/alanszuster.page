@@ -30,6 +30,7 @@
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: 22px;
@@ -37,7 +38,33 @@
   border: 1px solid var(--line);
   background: linear-gradient(160deg, rgba(21, 33, 49, 0.95), rgba(16, 24, 36, 0.9));
   box-shadow: var(--shadow-card);
+  overflow: hidden;
   transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+/* A soft light that follows the mouse across the card. --mx / --my are set by
+   SpotlightList; it only shows on hover, so touch screens skip it. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(95, 200, 255, 0.16),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card > * {
+  position: relative;
 }
 
 .card:hover {

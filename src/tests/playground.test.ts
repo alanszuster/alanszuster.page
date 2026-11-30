@@ -1,7 +1,16 @@
 /**
  * @jest-environment node
  */
-import { describeError, displayPredictions, redrawStrokes } from "../utils/playground";
+import {
+  appendLog,
+  describeError,
+  displayPredictions,
+  formatClock,
+  LOG_LINES,
+  redrawStrokes,
+  statusTone,
+  type LogEntry,
+} from "../utils/playground";
 import { getDictionary } from "../i18n";
 
 describe("displayPredictions", () => {
@@ -81,5 +90,37 @@ describe("redrawStrokes", () => {
     const { ctx, calls } = fakeContext();
     redrawStrokes(ctx, [], 16);
     expect(calls).toEqual(["clear 0,0,600,600"]);
+  });
+});
+
+describe("request log helpers", () => {
+  const entry = (id: number): LogEntry => ({
+    id,
+    time: "12:00:00",
+    method: "GET",
+    path: "/api/health",
+    status: 200,
+    ms: 10,
+  });
+
+  it("formats the time as HH:MM:SS with leading zeros", () => {
+    expect(formatClock(new Date(2026, 0, 2, 3, 4, 5))).toBe("03:04:05");
+    expect(formatClock(new Date(2026, 0, 2, 23, 59, 59))).toBe("23:59:59");
+  });
+
+  it("keeps only the newest lines, newest last", () => {
+    let log: LogEntry[] = [];
+    for (let i = 1; i <= LOG_LINES + 3; i++) log = appendLog(log, entry(i));
+    expect(log).toHaveLength(LOG_LINES);
+    expect(log[0].id).toBe(4);
+    expect(log[log.length - 1].id).toBe(LOG_LINES + 3);
+  });
+
+  it("colours statuses by class: ok, client error, server error or failure", () => {
+    expect(statusTone(200)).toBe("ok");
+    expect(statusTone(302)).toBe("ok");
+    expect(statusTone(429)).toBe("warn");
+    expect(statusTone(503)).toBe("bad");
+    expect(statusTone("ERR")).toBe("bad");
   });
 });

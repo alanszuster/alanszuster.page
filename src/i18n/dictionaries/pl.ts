@@ -32,6 +32,7 @@ export const pl: Dictionary = {
     logoAlt: "Logo AS",
     toggleMenu: "Przełącz menu mobilne",
     home: "Strona główna",
+    about: "O mnie",
     experience: "Doświadczenie",
     projects: "Projekty",
     skills: "Umiejętności",
@@ -60,6 +61,13 @@ export const pl: Dictionary = {
     downloadCv: "Pobierz CV",
     contact: "Napisz do mnie",
     photoAlt: "Portret Alana Szustera",
+  },
+  about: {
+    title: "O mnie",
+    paragraphs: [
+      "Pracuję jako Cloud & AI Engineer w obszarze infrastruktury chmurowej, platform engineeringu, automatyzacji i nowoczesnych technologii AI, w tym Agentic AI, modeli LLM i uczenia maszynowego.",
+      "Na co dzień projektuję i utrzymuję środowiska chmurowe, zajmuję się Infrastructure as Code (IaC), tworzę automatyzacje i koduję rozwiązania rzeczywistych problemów inżynierskich. Rozwijam też rozwiązania oparte na AI, integruję modele LLM i agentów AI z praktycznymi procesami oraz eksperymentuję z nowymi podejściami do automatyzacji, systemów inteligentnych i aplikacji opartych na AI.",
+    ],
   },
   experience: {
     title: "Doświadczenie",
@@ -254,6 +262,11 @@ export const pl: Dictionary = {
       },
       generic: "Wystąpił błąd",
       preferApiMessage: false,
+    },
+    log: {
+      title: "Dziennik żądań",
+      note: "Tylko żądania Twojej przeglądarki. Bez logów serwera.",
+      empty: "Czekam na pierwsze żądanie…",
     },
     howTitle: "Jak korzystać:",
     how: [

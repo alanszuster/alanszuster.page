@@ -6,8 +6,12 @@ import styles from "../styles/components/AIPlaygroundSection.module.css";
 import type { Dictionary } from "../i18n";
 import {
   describeError,
+  appendLog,
   displayPredictions,
+  formatClock,
   redrawStrokes,
+  statusTone,
+  type LogEntry,
   type Point,
   type Prediction,
 } from "../utils/playground";
@@ -103,9 +107,40 @@ export default function AIPlaygroundSection({
   const [apiHealthy, setApiHealthy] = useState(true);
   const [apiVersion, setApiVersion] = useState<string | null>(null);
   const lastHealthCheck = useRef(0);
+  const [log, setLog] = useState<LogEntry[]>([]);
+  const logId = useRef(0);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [isPredicting, setIsPredicting] = useState(false);
   const [isSlow, setIsSlow] = useState(false);
+
+  // Every request to this site's API goes through here, so the log shows what
+  // the browser really sent: method, path, status and duration, nothing else.
+  const request = useCallback(
+    async (path: string, init?: RequestInit): Promise<Response> => {
+      const method = init?.method ?? "GET";
+      const started = performance.now();
+      const record = (status: LogEntry["status"]) =>
+        setLog((previous) =>
+          appendLog(previous, {
+            id: ++logId.current,
+            time: formatClock(new Date()),
+            method,
+            path,
+            status,
+            ms: Math.round(performance.now() - started),
+          })
+        );
+      try {
+        const response = await fetch(path, init);
+        record(response.status);
+        return response;
+      } catch (error) {
+        record("ERR");
+        throw error;
+      }
+    },
+    []
+  );
 
   const getPoint = (e: React.PointerEvent<HTMLCanvasElement>): Point => {
     const canvas = e.currentTarget;
@@ -202,7 +237,7 @@ export default function AIPlaygroundSection({
     const abortTimer = setTimeout(() => controller.abort(), 60000);
 
     try {
-      const response = await fetch("/api/predict", {
+      const response = await request("/api/predict", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -245,7 +280,7 @@ export default function AIPlaygroundSection({
   const loadClasses = async (): Promise<string[] | null> => {
     if (classesRef.current) return classesRef.current;
     try {
-      const response = await fetch("/api/get_classes", { method: "GET" });
+      const response = await request("/api/get_classes", { method: "GET" });
       noteApiResult(response.status);
 
       if (!response.ok) {
@@ -288,7 +323,7 @@ export default function AIPlaygroundSection({
     // /api/health checks the whole path (reachable, authenticated, model loaded)
     lastHealthCheck.current = Date.now();
     try {
-      const response = await fetch("/api/health");
+      const response = await request("/api/health");
       const data = await response.json().catch(() => null);
       if (response.ok && data?.status === "ok") {
         setApiHealthy(true);
@@ -302,7 +337,7 @@ export default function AIPlaygroundSection({
       setApiHealthy(false);
       setApiHealth(dict.health.notReachable);
     }
-  }, [dict]);
+  }, [dict, request]);
 
   useEffect(() => {
     // Fetch on mount: state is only set after the await, not synchronously.
@@ -551,6 +586,40 @@ export default function AIPlaygroundSection({
                     <strong>{dict.errorLabel}</strong> {error}
                   </div>
                 )}
+              </div>
+
+              {/* Request log: the visitor's own requests, nothing from the server */}
+              <div className={styles.log}>
+                <div className={styles.logHead}>
+                  <span>{dict.log.title}</span>
+                  <span className={styles.logNote}>{dict.log.note}</span>
+                </div>
+                <ol
+                  className={styles.logLines}
+                  role="log"
+                  aria-live="off"
+                  aria-label={dict.log.title}
+                >
+                  {log.length === 0 ? (
+                    <li className={styles.logEmpty}>{dict.log.empty}</li>
+                  ) : (
+                    log.map((entry) => (
+                      <li key={entry.id} className={styles.logLine}>
+                        <span className={styles.logTime}>{entry.time}</span>
+                        <span className={styles.logMethod}>{entry.method}</span>
+                        <span className={styles.logPath}>{entry.path}</span>
+                        <span
+                          className={
+                            styles[`logStatus_${statusTone(entry.status)}`]
+                          }
+                        >
+                          {entry.status}
+                        </span>
+                        <span className={styles.logMs}>{entry.ms} ms</span>
+                      </li>
+                    ))
+                  )}
+                </ol>
               </div>
 
               {/* Instructions Section */}

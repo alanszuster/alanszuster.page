@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import SpotlightList from "./SpotlightList";
 import styles from "../styles/components/ProjectsSection.module.css";
 import { projects } from "../content/projects";
 import { format, localePath, type Dictionary, type Locale } from "../i18n";
@@ -51,9 +52,9 @@ export default function ProjectsSection({
           <p className={styles.lead}>{dict.lead}</p>
         </div>
 
-        <ul className={styles.grid}>
+        <SpotlightList className={styles.grid}>
           {cards.map((card) => (
-            <li key={card.key} className={styles.card}>
+            <li key={card.key} className={styles.card} data-spotlight>
               <h3 className={styles.cardTitle}>
                 {card.href ? (
                   <Link href={card.href} className={styles.cardLink}>
@@ -80,7 +81,7 @@ export default function ProjectsSection({
               ) : null}
             </li>
           ))}
-        </ul>
+        </SpotlightList>
       </div>
     </section>
   );
