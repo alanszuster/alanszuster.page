@@ -12,7 +12,7 @@ export const en = {
     title: "Alan Szuster - Site Reliability Engineer",
     // Keep under ~160 characters so search results don't truncate it.
     description:
-      "Site Reliability Engineer working across cloud, platform and AI engineering: production Kubernetes on GKE and AKS, GCP and Azure, Terraform, AI agents.",
+      "Site Reliability Engineer working across cloud, platform and AI engineering: Kubernetes on GKE and AKS, GCP and Azure, Terraform, AI agents, LLMs and ML.",
     keywords: [
       "Alan Szuster",
       "Site Reliability Engineer",
@@ -26,6 +26,8 @@ export const en = {
       "DevOps",
       "Platform Engineering",
       "AI agents",
+      "LLM",
+      "Machine Learning",
     ],
     ogLocale: "en_US",
   },

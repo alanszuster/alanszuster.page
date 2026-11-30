@@ -34,7 +34,7 @@ export default function OpenGraphImage() {
           Site Reliability Engineer
         </div>
         <div style={{ fontSize: 30, color: "#a7b4c8", marginTop: 36 }}>
-          Kubernetes on GKE and AKS · GCP and Azure · Terraform · AI agents
+          Kubernetes · GCP and Azure · Terraform · AI agents · LLMs · ML
         </div>
       </div>
     ),

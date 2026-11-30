@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Alan Szuster - Site Reliability Engineer",
     short_name: "Alan Szuster",
     description:
-      "Portfolio of Alan Szuster, Site Reliability Engineer: Kubernetes, GCP, Azure, Terraform and AI agents.",
+      "Portfolio of Alan Szuster: cloud, platform and AI engineering. Kubernetes, GCP, Azure, Terraform, AI agents, LLMs and ML.",
     start_url: "/",
     display: "standalone",
     background_color: "#0f141b",

@@ -8,7 +8,7 @@ export const pl: Dictionary = {
   meta: {
     title: "Alan Szuster - Site Reliability Engineer",
     description:
-      "Site Reliability Engineer w obszarze chmury, platform i AI: produkcyjny Kubernetes na GKE i AKS, GCP i Azure, Terraform, agenci AI.",
+      "Site Reliability Engineer w obszarze chmury, platform i AI: Kubernetes na GKE i AKS, GCP i Azure, Terraform, agenci AI, LLM i ML.",
     keywords: [
       "Alan Szuster",
       "Site Reliability Engineer",
@@ -22,6 +22,8 @@ export const pl: Dictionary = {
       "DevOps",
       "Platform Engineering",
       "agenci AI",
+      "LLM",
+      "uczenie maszynowe",
     ],
     ogLocale: "pl_PL",
   },

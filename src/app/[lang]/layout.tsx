@@ -146,6 +146,7 @@ export default async function RootLayout({
           "Terraform",
           "Site Reliability Engineering",
           "Agentic AI",
+          "Large Language Models",
           "Machine Learning",
         ],
       },
