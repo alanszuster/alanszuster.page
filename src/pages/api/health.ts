@@ -1,5 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { getUpstreamUrl, upstreamAuthHeaders } from "../../server/upstream";
+import {
+  fetchUpstream,
+  getUpstreamUrl,
+  upstreamAuthHeaders,
+} from "../../server/upstream";
 
 /**
  * What the playground shows as "API Health".
@@ -9,6 +13,12 @@ import { getUpstreamUrl, upstreamAuthHeaders } from "../../server/upstream";
  * accepted and the model is loaded. (The public /health ignores credentials,
  * so it stayed green even while every real request was rejected.)
  */
+// Two short attempts (8 s together, as the single attempt used to be): a normal answer takes
+// 0.5-2 s, so an attempt that is still silent after 4.5 s is stuck and a retry is the better bet.
+const ATTEMPT_TIMEOUTS_MS = [4500, 3500];
+// "ok" but slower than this is reported as slow, so a sluggish API is not shown as plain healthy.
+const SLOW_MS = 4000;
+
 export type HealthStatus =
   | "ok"
   | "auth_failed"
@@ -36,11 +46,12 @@ export default async function handler(
   }
 
   try {
-    const response = await fetch(`${apiUrl}/status`, {
-      method: "GET",
-      headers: authHeaders,
-      signal: AbortSignal.timeout(8000),
-    });
+    const { response, elapsedMs } = await fetchUpstream(
+      "GET /status",
+      `${apiUrl}/status`,
+      { method: "GET", headers: authHeaders },
+      { timeoutsMs: ATTEMPT_TIMEOUTS_MS, slowMs: SLOW_MS }
+    );
 
     if (response.status === 401) return fail(503, "auth_failed");
     if (response.status === 503) return fail(503, "model_unavailable");
@@ -62,9 +73,11 @@ export default async function handler(
     // Healthy answers may be shared for a short while so page loads do not
     // each hit the backend.
     res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=60");
-    return res
-      .status(200)
-      .json({ status: "ok" satisfies HealthStatus, ...(version && { version }) });
+    return res.status(200).json({
+      status: "ok" satisfies HealthStatus,
+      ...(version && { version }),
+      ...(elapsedMs >= SLOW_MS && { slow: true }),
+    });
   } catch (error) {
     console.error(
       "Error in /api/health:",

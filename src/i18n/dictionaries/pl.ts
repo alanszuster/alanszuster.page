@@ -224,6 +224,7 @@ export const pl: Dictionary = {
     apiStatus: "Status API:",
     health: {
       healthy: "sprawne",
+      slow: "sprawne, ale odpowiada wolno",
       unhealthy: "niesprawne",
       notReachable: "niedostępne",
       auth_failed: "API jest dostępne, ale uwierzytelnianie się nie powiodło",

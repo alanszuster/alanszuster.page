@@ -327,7 +327,7 @@ export default function AIPlaygroundSection({
       const data = await response.json().catch(() => null);
       if (response.ok && data?.status === "ok") {
         setApiHealthy(true);
-        setApiHealth(dict.health.healthy);
+        setApiHealth(data.slow === true ? dict.health.slow : dict.health.healthy);
         setApiVersion(typeof data.version === "string" ? data.version : null);
         return;
       }
