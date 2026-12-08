@@ -70,9 +70,12 @@ export default async function handler(
         ? data.version
         : undefined;
 
-    // Healthy answers may be shared for a short while so page loads do not
-    // each hit the backend.
-    res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=60");
+    // Healthy answers are shared at the edge. After a minute the old answer is still served
+    // at once and refreshed in the background; the stale window (10 min) is longer than the
+    // monitor's 5 min ping, so a visitor never waits for the full path (cold function, new TLS
+    // connection to the API). Without it, a quiet spell of ~90 s made the next visitor wait ~1 s.
+    // Failures are never cached (see fail()).
+    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=600");
     return res.status(200).json({
       status: "ok" satisfies HealthStatus,
       ...(version && { version }),

@@ -69,7 +69,9 @@ describe("/api/health", () => {
       Authorization: "Bearer jwt.value",
       "X-Request-ID": expect.any(String),
     });
-    expect(reply.headers["Cache-Control"]).toContain("s-maxage");
+    expect(reply.headers["Cache-Control"]).toBe(
+      "s-maxage=60, stale-while-revalidate=600"
+    );
   });
 
   it("passes the API's release version on, but only as a short plain token", async () => {
