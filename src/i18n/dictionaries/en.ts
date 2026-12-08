@@ -229,6 +229,7 @@ export const en = {
     apiStatus: "API status:",
     health: {
       healthy: "healthy",
+      slow: "healthy, but responding slowly",
       unhealthy: "unhealthy",
       notReachable: "not reachable",
       auth_failed: "API is reachable, but authentication failed",

@@ -54,6 +54,7 @@ describe("/api/predict", () => {
     delete process.env.VERCEL;
     botId.mockReset().mockResolvedValue({ isBot: false, isVerifiedBot: false });
     jest.spyOn(console, "error").mockImplementation(() => undefined);
+    jest.spyOn(console, "warn").mockImplementation(() => undefined);
   });
 
   afterEach(() => {
@@ -117,6 +118,35 @@ describe("/api/predict", () => {
     botId.mockRejectedValue(new Error("not on Vercel"));
 
     expect((await call()).code).toBe(200);
+  });
+
+  it("sends a request id the API can log and match", async () => {
+    const fetchMock = upstream();
+    global.fetch = fetchMock as unknown as typeof fetch;
+    await call();
+    expect(fetchMock.mock.calls[0][1].headers["X-Request-ID"]).toMatch(/^[A-Za-z0-9._-]{1,64}$/);
+  });
+
+  it("retries once when the first attempt stalls (a prediction is idempotent)", async () => {
+    const stalled = Object.assign(new Error("timeout"), { name: "TimeoutError" });
+    const fetchMock = jest
+      .fn()
+      .mockRejectedValueOnce(stalled)
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ predictions: [], success: true }) });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const reply = await call();
+
+    expect(reply.code).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not retry when the API itself answered with an error", async () => {
+    const fetchMock = upstream(503, { error: "Model not loaded", predictions: [] });
+    global.fetch = fetchMock as unknown as typeof fetch;
+    const reply = await call();
+    expect(reply.code).toBe(503);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("answers 504 when the API takes too long", async () => {

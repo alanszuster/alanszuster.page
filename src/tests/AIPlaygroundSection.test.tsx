@@ -148,3 +148,16 @@ describe("request log", () => {
     expect(screen.getByRole("log", { name: "Dziennik żądań" })).toBeInTheDocument();
   });
 });
+
+it("shows when the API is healthy but slow", async () => {
+  global.fetch = jest.fn(async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ status: "ok", slow: true }),
+  })) as jest.Mock;
+
+  const dict = getDictionary("en").playground;
+  render(<AIPlaygroundSection dict={dict} />);
+
+  expect(await screen.findByText(dict.health.slow)).toBeInTheDocument();
+});

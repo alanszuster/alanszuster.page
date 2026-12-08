@@ -44,6 +44,7 @@ describe("/api/health", () => {
     delete process.env.VERCEL;
     delete process.env.VERCEL_OIDC_TOKEN;
     jest.spyOn(console, "error").mockImplementation(() => undefined);
+    jest.spyOn(console, "warn").mockImplementation(() => undefined);
   });
 
   afterEach(() => {
@@ -64,7 +65,10 @@ describe("/api/health", () => {
     expect(reply.body).toEqual({ status: "ok" });
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://api.example/status");
-    expect(init.headers).toEqual({ Authorization: "Bearer jwt.value" });
+    expect(init.headers).toEqual({
+      Authorization: "Bearer jwt.value",
+      "X-Request-ID": expect.any(String),
+    });
     expect(reply.headers["Cache-Control"]).toContain("s-maxage");
   });
 
@@ -131,6 +135,54 @@ describe("/api/health", () => {
     delete process.env.AI_APP_ENDPOINT;
     expect((await call("GET", withToken)).body).toEqual({ status: "misconfigured" });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("retries a stalled first attempt, so one stuck request does not look like an outage", async () => {
+    const stalled = Object.assign(new Error("timeout"), { name: "TimeoutError" });
+    const fetchMock = jest
+      .fn()
+      .mockRejectedValueOnce(stalled)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ status: "ok", model: "loaded" }),
+      });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const reply = await call("GET", withToken);
+
+    expect(reply.code).toBe(200);
+    expect(reply.body).toEqual({ status: "ok" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("is unreachable when both attempts stall", async () => {
+    const stalled = Object.assign(new Error("timeout"), { name: "TimeoutError" });
+    const fetchMock = jest.fn().mockRejectedValue(stalled);
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const reply = await call("GET", withToken);
+
+    expect(reply.code).toBe(503);
+    expect(reply.body).toEqual({ status: "unreachable" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not retry an answer, so a real auth failure is reported at once", async () => {
+    const fetchMock = upstream(401, { error: "Unauthorized" });
+    global.fetch = fetchMock as unknown as typeof fetch;
+    await call("GET", withToken);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("marks an answer that took too long as slow, but still healthy", async () => {
+    global.fetch = upstream(200, { status: "ok", model: "loaded" }) as unknown as typeof fetch;
+    jest.spyOn(Date, "now").mockReturnValueOnce(0).mockReturnValueOnce(0).mockReturnValue(4500);
+
+    const reply = await call("GET", withToken);
+
+    expect(reply.code).toBe(200);
+    expect(reply.body).toEqual({ status: "ok", slow: true });
   });
 
   it("only answers GET", async () => {
