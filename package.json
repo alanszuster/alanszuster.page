@@ -13,7 +13,11 @@
     "test": "jest"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/api-logs": "^0.223.3",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/otel": "^2.3.0",
+    "@vercel/speed-insights": "^2.1.1",
     "botid": "^1.5.15",
     "next": "^16.5.1",
     "react": "^19.2.3",

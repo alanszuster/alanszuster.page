@@ -5,7 +5,8 @@ const isDev = process.env.NODE_ENV !== "production";
 
 // Content Security Policy tuned to what the site loads:
 // - Font Awesome is bundled from npm (same-origin CSS + webfonts)
-// - Vercel Analytics (same-origin /_vercel/insights, debug script on va.vercel-scripts.com)
+// - Vercel Analytics and Speed Insights (same-origin /_vercel/insights and
+//   /_vercel/speed-insights, debug script on va.vercel-scripts.com)
 // - Next.js needs inline scripts/styles for hydration (no nonce setup), and eval in dev
 const csp = [
   "default-src 'self'",
@@ -54,7 +55,12 @@ const nextConfig: NextConfig = {
   },
   // Optimize for production
   compiler: {
-    removeConsole: process.env.NODE_ENV === "production",
+    // Keep error and warn: the API routes log upstream failures with them, and
+    // removing them left Vercel Runtime Logs empty.
+    removeConsole:
+      process.env.NODE_ENV === "production"
+        ? { exclude: ["error", "warn"] }
+        : false,
   },
   output: "standalone", // Required for Vercel App Router
   async headers() {

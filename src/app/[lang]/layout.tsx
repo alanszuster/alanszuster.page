@@ -3,6 +3,7 @@ import { Manrope, Sora } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../../styles/globals.css";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { personId, siteName, siteUrl, websiteId } from "../../content/site";
 import {
   getDictionary,
@@ -172,6 +173,7 @@ export default async function RootLayout({
         />
         {children}
         {isAnalyticsEnabled ? <Analytics /> : null}
+        {isAnalyticsEnabled ? <SpeedInsights /> : null}
       </body>
     </html>
   );
