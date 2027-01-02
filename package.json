@@ -1,6 +1,5 @@
 {
   "name": "alan-portfolio",
-  "version": "1.0.88",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
