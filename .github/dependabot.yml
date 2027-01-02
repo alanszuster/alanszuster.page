@@ -22,3 +22,7 @@ updates:
       # once both tools support 7.
       - dependency-name: typescript
         versions: [">=7"]
+      # @vercel/otel needs the OpenTelemetry 2.x SDK, whose packages accept only
+      # @opentelemetry/api below 1.10. Drop this once @vercel/otel supports the 3.x SDK.
+      - dependency-name: "@opentelemetry/api"
+        versions: [">=1.10"]
