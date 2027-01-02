@@ -1,4 +1,5 @@
 import type { NextApiRequest } from "next";
+import { cloudRunHeaders } from "./cloudRun";
 
 /**
  * Helpers for calling the doodleai API from the Next.js API routes.
@@ -77,9 +78,10 @@ export async function fetchUpstream(
     const last = attempt === timeoutsMs.length;
     const attemptStarted = Date.now();
     try {
+      const gateway = await cloudRunHeaders(url, init.headers);
       const response = await fetch(url, {
         ...init,
-        headers: { ...init.headers, "X-Request-ID": requestId },
+        headers: { ...init.headers, ...gateway, "X-Request-ID": requestId },
         signal: AbortSignal.timeout(timeoutsMs[attempt - 1]),
       });
       if (GATEWAY_FAILURES.includes(response.status) && !last) {

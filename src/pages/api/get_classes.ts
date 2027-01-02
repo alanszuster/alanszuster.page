@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { cloudRunHeaders } from "../../server/cloudRun";
 import { getUpstreamUrl, upstreamAuthHeaders } from "../../server/upstream";
 
 export default async function handler(
@@ -19,7 +20,10 @@ export default async function handler(
   try {
     const response = await fetch(`${apiUrl}/classes`, {
       method: "GET",
-      headers: authHeaders,
+      headers: {
+        ...authHeaders,
+        ...(await cloudRunHeaders(apiUrl, authHeaders)),
+      },
       signal: AbortSignal.timeout(8000),
     });
 
