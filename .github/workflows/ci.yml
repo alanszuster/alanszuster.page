@@ -1,4 +1,4 @@
-name: Deploy to Vercel run
+name: CI
 
 on:
   push:
@@ -7,16 +7,12 @@ on:
     branches: [main]
 
 env:
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-  # Tooling is installed at exact versions, never "latest": the deploy job holds the Vercel token
-  # and a write token, so a bad new release must not be able to run there on its own. Dependabot
-  # does not track these two, so bump them by hand (npm view vercel version / npm view npm version).
+  # npm is installed at an exact version, never "latest". Dependabot does not track it,
+  # so bump it by hand (npm view npm version).
   NPM_VERSION: "12.2.3"
-  VERCEL_CLI_VERSION: "68.7.0"
 
-# The repository default for GITHUB_TOKEN is read/write; start from read-only and
-# let each job ask for what it needs.
+# Checks only: Vercel's Git integration builds and deploys. The repository default for
+# GITHUB_TOKEN is read/write, so restrict it to read-only.
 permissions:
   contents: read
 
@@ -94,134 +90,3 @@ jobs:
 
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
-
-  deploy-production:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: [lint, typecheck, test, audit]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write # push the version bump and tag, create the release
-      deployments: write
-    # Deploys run one at a time and are never cancelled half-way. A run that is
-    # still waiting when a newer push arrives is replaced by it, which is fine:
-    # the newer commit contains the older one.
-    concurrency:
-      group: deploy-production
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "26"
-
-      - name: Update npm
-        run: npm install --global "npm@$NPM_VERSION"
-
-      - name: Install Vercel CLI
-        run: npm install --global "vercel@$VERCEL_CLI_VERSION"
-
-      - name: Pull Vercel Environment Information
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel pull --yes --environment=production
-
-      - name: Build Project Artifacts
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel build --prod
-
-      - name: Create Deployment
-        id: create_deployment
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const deployment = await github.rest.repos.createDeployment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              ref: context.ref,
-              required_contexts: [],
-              environment: 'production',
-              description: 'Production deployment',
-            });
-            core.setOutput('deployment_id', deployment.data.id);
-
-      # The site goes live first. Version bookkeeping below must never be able
-      # to block or undo a deployment.
-      - name: Deploy Project Artifacts to Vercel
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel deploy --prebuilt --prod
-
-      - name: Update Deployment Status for Production
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            await github.rest.repos.createDeploymentStatus({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              deployment_id: ${{ steps.create_deployment.outputs.deployment_id }},
-              state: 'success',
-              environment: 'production',
-              environment_url: 'https://www.alanszuster.dev',
-              description: 'Production deployment successful',
-            })
-
-      # Bump the patch version on top of whatever main is *now*, not on the
-      # commit this run started from. That way a push that landed in the
-      # meantime (or a CI bump from another run) cannot cause a conflict. If the
-      # push is still rejected, fetch again and retry. A failure here is only a
-      # warning: the deployment above has already succeeded.
-      # (Pushes made with GITHUB_TOKEN do not trigger workflows, so this commit
-      # does not start another run.)
-      - name: Bump version, tag and push
-        id: bump_version
-        continue-on-error: true
-        run: |
-          git config user.name "GitHub Actions"
-          git config user.email "actions@github.com"
-          for attempt in 1 2 3 4 5; do
-            git fetch --quiet --tags origin main
-            git reset --hard origin/main
-            new_version=$(npm version patch --git-tag-version=false)
-            git add package.json package-lock.json
-            git commit -m "ci: bump version to $new_version"
-            git tag -a "$new_version" -m "ci: bump version to $new_version"
-            if git push origin main "$new_version"; then
-              echo "new_version=$new_version" >> "$GITHUB_ENV"
-              exit 0
-            fi
-            echo "Push rejected (attempt $attempt): main or the tag moved, retrying"
-            git tag -d "$new_version" || true
-            sleep $((attempt * 3))
-          done
-          echo "::warning::Could not push the version bump after 5 attempts. The deployment itself succeeded."
-          exit 1
-
-      - name: Create GitHub Release
-        if: steps.bump_version.outcome == 'success'
-        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
-        with:
-          tag_name: "${{ env.new_version }}"
-          name: "Release ${{ env.new_version }}"
-          body: "Deployment URL: https://www.alanszuster.dev"
-          draft: false
-          prerelease: false
-
-      - name: Mark Deployment as Failed
-        if: failure() && steps.create_deployment.outputs.deployment_id != ''
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            await github.rest.repos.createDeploymentStatus({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              deployment_id: ${{ steps.create_deployment.outputs.deployment_id }},
-              state: 'failure',
-              environment: 'production',
-              description: 'Production deployment failed',
-            })

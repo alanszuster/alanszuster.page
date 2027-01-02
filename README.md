@@ -14,7 +14,7 @@ Personal portfolio website with a live AI playground :)
 - **Languages:** the texts live in two typed dictionaries (`src/i18n/dictionaries`), the pages under `app/[lang]`. English has no URL prefix: `src/proxy.ts` serves it from `/en` internally and redirects `/en` to the clean URL. Each page has its own `<html lang>`, canonical URL and `hreflang` alternates, and both languages are in the sitemap.
 - **AI Playground:** you draw on a canvas, the sketch is cropped and redrawn to match the model's training data and sent to the site's own API routes, which call [doodleai](https://github.com/alanszuster/doodleai) server-side. Credentials never reach the browser: Vercel issues short-lived tokens, so there is no shared secret to store. The playground also shows whether the API is up and which version is running.
 - **Abuse protection:** rate limiting and bot detection at the edge, input validation in the API routes.
-- **Delivery:** GitHub Actions runs lint, type check, tests and a dependency audit; `main` deploys to Vercel.
+- **Delivery:** changes reach `main` through pull requests, where GitHub Actions runs lint, type check, tests and a dependency audit. Vercel's Git integration builds a preview for each pull request and deploys `main` to production.
 
 ## Tech stack
 
